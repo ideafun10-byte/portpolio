@@ -23,7 +23,45 @@ from tools import (DATA_DIR, TABLES, describe_data, ensure_builtin_tables, get_r
                    register_table, safe_table_name)
 
 st.set_page_config(page_title="제주 데이터 분석 도우미", layout="wide")
+THEME_CSS = """
+<style>
+/* 사이드바: 흰 패널 + 오른쪽 경계선 */
+[data-testid="stSidebar"] { background-color: #FFFFFF; border-right: 1px solid #E1E5F0; }
 
+/* 화면 맨 위 막대: 흰색 + 아래 경계선 */
+[data-testid="stHeader"] { background-color: #FFFFFF; border-bottom: 1px solid #E1E5F0; }
+
+/* 제목 글자: 남색 */
+h1, h2, h3 { color: #3B4C8C !important; }
+
+/* 버튼: 흰 바탕 + 남색 테두리 → 마우스를 올리면 남색으로 채움 */
+.stButton > button, .stDownloadButton > button {
+  background-color: #FFFFFF; border: 1px solid #3B4DA0; border-radius: 4px;
+}
+.stButton > button p, .stDownloadButton > button p { color: #3B4DA0; }
+.stButton > button:hover, .stDownloadButton > button:hover { background-color: #3B4DA0; border-color: #3B4DA0; }
+.stButton > button:hover p, .stDownloadButton > button:hover p { color: #FFFFFF; }
+
+/* 대화 말풍선·접이식 상자: 흰 카드 + 옅은 그림자 */
+[data-testid="stChatMessage"], [data-testid="stExpander"] {
+  background-color: #FFFFFF; border: 1px solid #E1E5F0; border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(59, 77, 160, 0.06);
+}
+
+/* 첫 화면 제목 영역 (가운데 정렬) */
+.hero { text-align: center; padding: 1.2rem 0 0.4rem; }
+.hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem; }
+.hero p { color: #5A6275; margin: 0.1rem 0; }
+
+/* 숫자 3개: 큰 남색 숫자 + 하늘색 설명 + 사이 세로선 */
+.stats { display: flex; justify-content: center; margin: 1.2rem 0 1.6rem; }
+.stat { min-width: 150px; text-align: center; padding: 0 1.8rem; }
+.stat + .stat { border-left: 1px solid #D5DAEA; }  /* 두 번째 칸부터 왼쪽에 세로선 */
+.stat .num { font-size: 2rem; font-weight: 800; color: #3B4C8C; line-height: 1.3; }
+.stat .lbl { font-size: 0.95rem; color: #7EB2E8; }
+</style>
+"""
+st.markdown(THEME_CSS, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # 시작할 때: 내장 데이터 등록
@@ -93,14 +131,14 @@ def draw_chart(spec: dict) -> None:
     # [학습 포인트] sort=None: 표에 있는 순서 그대로 그리기.
     #   기본값은 가나다순이라 '상위 5개' 순위나 월 순서가 뒤섞인다.
     if spec["kind"] == "line":
-        chart = alt.Chart(data).mark_line(point=True).encode(
+        chart = alt.Chart(data).mark_line(point=True, color="#3B4DA0").encode(
             x=alt.X(f"{x}:O", sort=None, title=spec["x_label"]),
             y=alt.Y(f"{y}:Q", title=spec["y_label"]),
             tooltip=[alt.Tooltip(f"{x}:O", title=spec["x_label"]),
                      alt.Tooltip(f"{y}:Q", title=spec["y_label"], format=",.0f")],
         )
     else:  # 가로 막대: 업종 이름처럼 긴 한글 이름이 잘 보이게
-        chart = alt.Chart(data).mark_bar().encode(
+        chart = alt.Chart(data).mark_bar().mark_bar(color="#3B4DA0").encode(
             y=alt.Y(f"{x}:N", sort=None, title=spec["x_label"]),
             x=alt.X(f"{y}:Q", title=spec["y_label"]),
             tooltip=[alt.Tooltip(f"{x}:N", title=spec["x_label"]),
@@ -181,6 +219,27 @@ def render_intro(name: str) -> None:
         st.caption(f"알림: {w}")
 
 
+def render_hero() -> None:
+    """첫 화면 제목 + 숫자 3개. LLM을 부르지 않고 TABLES의 개수·행 수만 세므로 비용 0."""
+    n_tables = len(TABLES)                                                # 등록된 표 개수
+    n_rows = sum(len(t["df"]) for t in TABLES.values())                   # 모든 표의 행 수 합계
+    n_dated = sum(1 for t in TABLES.values() if t["report"]["date"])      # 날짜 컬럼이 있는 표 개수
+    stats = [(f"{n_tables:,}", "데이터"), (f"{n_rows:,}", "전체 행"), (f"{n_dated:,}", "기간별 분석 가능")]
+
+    # [학습 포인트] st.markdown은 줄 앞에 공백이 4칸 이상 있으면 그 줄을 '코드 블록'으로 보여 준다.
+    #   그래서 HTML을 들여쓰기 없이 한 줄씩 이어 붙여서 만든다.
+    tiles = "".join(f'<div class="stat"><div class="num">{num}</div><div class="lbl">{lbl}</div></div>'
+                    for num, lbl in stats)
+    st.markdown(
+        '<div class="hero">'
+        '<h1>제주 데이터 분석 도우미</h1>'
+        '<p>CSV를 올리고 일상어로 물어보면, 계산해서 그래프·표·설명으로 답합니다.</p>'
+        '<p>데이터로 알 수 없는 질문은 알려 드립니다.</p>'
+        '</div>'
+        f'<div class="stats">{tiles}</div>',
+        unsafe_allow_html=True,
+    )
+
 # ---------------------------------------------------------------------------
 # 사이드바: 설정 + 데이터
 # ---------------------------------------------------------------------------
@@ -244,9 +303,7 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 # 가운데: 데이터 소개 → 예시 질문 → 대화
 # ---------------------------------------------------------------------------
-st.title("제주 데이터 분석 도우미")
-st.caption("CSV를 올리시거나 기존 csv로 물어보면, 계산해서 그래프·표·설명으로 답합니다. \n" 
-"주어진 데이터로 알 수 있는 정보만 넘깁니다 ")
+render_hero()
 
 pending = None  # 예시 버튼을 누르면 여기에 질문이 담김
 focus = st.session_state.focus_table

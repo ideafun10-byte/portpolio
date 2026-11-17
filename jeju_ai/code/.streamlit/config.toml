@@ -1,0 +1,8 @@
+
+[theme]
+base = "light"                       # 밝은 화면을 기준으로
+primaryColor = "#3B4DA0"             # 강조색: 선택 버튼, 체크, 입력칸 테두리, 로딩 표시
+backgroundColor = "#EEF1F8"          # 가운데 화면 배경 (연한 보라빛 회색)
+secondaryBackgroundColor = "#F5F7FC" # 입력칸·코드 상자 배경 (배경보다 조금 밝게)
+textColor = "#2B2F3A"                # 기본 글자색 (완전한 검정보다 부드럽게)
+font = "sans serif"

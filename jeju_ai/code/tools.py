@@ -22,6 +22,7 @@ import re
 import unicodedata
 from collections import OrderedDict
 from pathlib import Path
+import threading 
 
 import pandas as pd
 from google.genai import types
@@ -82,7 +83,7 @@ _result_counter = 0
 # [수정 3-가] '내장 데이터를 이미 읽었는가'를 TABLES와 같은 파일(모듈)에 둔다.
 #   None = 아직 한 번도 안 읽음.  dict = 읽은 결과 (파일 경로 → 등록 결과)
 _builtin_results: dict[str, dict] | None = None
-
+_load_lock = threading.Lock()  # 모든 접속이 같이 쓰는 잠금 하나 
 
 def label(col: str) -> str:
     """컬럼 이름 → '한글 뜻(단위)'. 사전에 없으면 영문 그대로."""
