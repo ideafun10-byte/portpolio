@@ -6,3 +6,12 @@ backgroundColor = "#EEF1F8"          # 가운데 화면 배경 (연한 보라빛
 secondaryBackgroundColor = "#F5F7FC" # 입력칸·코드 상자 배경 (배경보다 조금 밝게)
 textColor = "#2B2F3A"                # 기본 글자색 (완전한 검정보다 부드럽게)
 font = "sans serif"
+
+[server]
+# 첫 실행 때 터미널에서 이메일을 묻지 않게 함
+# (묻는 동안 run.bat 창이 멈춘 것처럼 보이고 브라우저가 안 열림)
+showEmailPrompt = false
+
+[browser]
+# Streamlit 사용 통계를 외부로 보내지 않음 (센터 PC에서 불필요한 외부 전송 차단)
+gatherUsageStats = false

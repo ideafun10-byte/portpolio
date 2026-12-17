@@ -1,2 +1,19 @@
-/xlsx
-/csv
+# .gitignore — 저장소 맨 위(jeju_ai 폴더)에 둔다
+# [학습 포인트] .gitignore는 '자기가 있는 폴더와 그 아래'에만 적용된다.
+#   code 폴더 안에 두면 jeju_ai\.env 는 보호되지 않아 API 키가 GitHub에 올라갈 수 있다.
+
+# 비밀 값 (API 키)
+.env
+.streamlit/secrets.toml
+
+# 가상환경 (run.bat이 센터 PC에서 새로 만듦)
+.venv/
+
+# 원본 데이터 (GitHub에 올리지 않음. 제출 ZIP에는 폴더째 넣음)
+# 데이터도 저장소에 올리고 싶으면 아래 두 줄을 지운다
+data/raw/*
+!data/raw/.gitkeep
+
+# 파이썬 부산물
+__pycache__/
+.pytest_cache/

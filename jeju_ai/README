@@ -1,1 +1,65 @@
-cmd: .venv\Scripts\activate.bat
+# 제주 데이터 분석 도우미 (AI Agent)
+
+제주데이터허브 공개 데이터나 이용자가 올린 CSV를 대상으로, 평소 말투로 물어보면 직접 계산해서 표·그래프·설명으로 답하는 AI 에이전트입니다.
+DAKER '제주 AI·빅데이터 활용 AI Agent 개발 챌린지' 출품작입니다.
+
+## 빠른 실행 (Windows)
+
+1. Python 3.12 또는 3.13을 설치합니다. 설치 첫 화면에서 **Add python.exe to PATH**를 체크합니다.
+2. 맨 위 폴더(`jeju_ai`)의 `run.bat`을 더블클릭합니다.
+   - 처음 한 번은 가상환경을 만들고 패키지를 설치합니다(인터넷 필요, 몇 분).
+   - 다음부터는 바로 켜집니다.
+3. 브라우저가 열리면 왼쪽 사이드바에 Gemini API 키를 입력합니다.
+   (또는 `jeju_ai/.env` 파일에 `GEMINI_API_KEY=키`를 적습니다. 예시는 `jeju_ai/.env.example`)
+
+직접 실행하려면 맨 위 폴더(`jeju_ai`)에서:
+
+```
+pip install -r requirements.txt
+streamlit run code/app.py
+```
+
+## 폴더 구성
+
+```
+jeju_ai/
+├─ README.md                 이 파일
+├─ run.bat                   더블클릭 실행 (가상환경 .venv도 이 폴더에 하나만 만듦)
+├─ requirements.txt          패키지 목록(버전 고정)
+├─ .env.example              환경변수 예시 (API 키는 들어 있지 않음, 복사해 .env로 사용)
+├─ .gitignore                .env·.venv를 저장소에서 제외
+├─ code/
+│  ├─ app.py                 화면 (Streamlit)
+│  ├─ agent.py               에이전트 반복, 시스템 프롬프트, 설정
+│  ├─ tools.py               도구 3개(데이터 설명·거르기와 집계·그래프), 표 등록
+│  ├─ preprocessing.py       공통 전처리(인코딩, 글자 정리, 날짜 판별, 숫자 변환)
+│  └─ .streamlit/config.toml 첫 실행 이메일 질문 끄기, 사용 통계 전송 끄기 (app.py 옆에 있어야 읽힘)
+├─ data/                     내장 데이터: 제주데이터허브 공개 CSV 14종
+└─ docs/
+   ├─ 1_사용자_매뉴얼.pdf     설치·API 키·화면 사용법·오류와 제약사항
+   ├─ 2_데이터_활용_명세.pdf  데이터 출처·이용조건, 전처리·분석 흐름, 오픈소스 목록
+   └─ 3_결과_설명자료.pdf     문제 정의, 구조, 기능, 실행 결과, 검증·한계, AI 활용 내역
+	
+```
+
+## 실행 환경
+
+| 항목 | 내용 |
+| --- | --- |
+| 운영체제 | Windows 10 / 11 |
+| 파이썬 | 3.12 또는 3.13 |
+| GPU | 사용하지 않음 (계산은 CPU의 pandas) |
+| 외부 서비스 | Google Gemini API (기본 모델 gemini-3.8-flash) |
+| 패키지 | streamlit 1.66.1, pandas 3.0.5, google-genai 2.34.0, python-dotenv 1.2.3, altair 6.3.0, openpyxl 3.1.5, pytest 9.1.1 |
+
+## 주의
+
+- API 키는 제출물에 들어 있지 않습니다. 센터에서 발급한 키를 화면이나 `.env`에 넣어 사용합니다.
+- 질문하면 표의 컬럼 정보와 집계 결과(결과 표 30행까지)가 Gemini API로 전송됩니다. 반출 기준을 코드로 검수하지 않으므로, 센터의 반출 불가 데이터를 넣을 때는 이용자가 반출 기준을 확인해야 합니다.
+- 자세한 오류 대처와 CSV 준비 규칙은 `사용자_매뉴얼.pdf`를 봅니다.
+
+## AI 활용 내역
+
+- 에이전트가 쓰는 모델: Google Gemini API
+- 개발에 쓴 생성형 AI: Claude(Anthropic) — 코드·문서 초안 작성, 참가자가 검토·수정·테스트
+- 자세한 내용: `docs/3_결과_설명자료.pdf`의 'AI 활용 내역'

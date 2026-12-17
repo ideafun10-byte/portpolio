@@ -195,7 +195,7 @@ def render_intro(name: str) -> None:
     """데이터 소개: 어떤 데이터인지, 기간, 컬럼 뜻, 전처리에서 바꾼 것. LLM을 부르지 않는다."""
     t, d = TABLES[name], describe_data(name)
     rep = t["report"]
-    st.markdown(f"**{t['title']}**  \n{d['rows']:,}행" + (f" · 기간 {d['period']}" if d.get("period") else ""))
+    st.markdown(f"**{t.get('stem') or t['title']}**  \n{d['rows']:,}행" + (f" · 기간 {d['period']}" if d.get("period") else ""))
 
     rows = []
     for c in d["columns"]:
@@ -234,7 +234,7 @@ def render_hero() -> None:
         '<div class="hero">'
         '<h1>제주 데이터 분석 도우미</h1>'
         '<p>CSV를 올리고 일상어로 물어보면, 계산해서 그래프·표·설명으로 답합니다.</p>'
-        '<p>데이터로 알 수 없는 질문은 알려 드립니다.</p>'
+        '<p>데이터 기반 의사 결정을 도와드립니다.</p>'
         '</div>'
         f'<div class="stats">{tiles}</div>',
         unsafe_allow_html=True,
@@ -278,7 +278,7 @@ with st.sidebar:
         st.session_state.focus_table = st.radio(
             "소개를 볼 데이터", names,
             index=names.index(st.session_state.focus_table) if st.session_state.focus_table in names else 0,
-            format_func=lambda n: TABLES[n]["title"],
+            format_func=lambda n: TABLES[n]["source"],
         )
     st.header("2. 설정")
         # [수정 1] 두 칸 모두 '비워 두면 .env 값을 쓴다'로 통일하고, 실제로 어떤 값이 쓰이는지 바로 아래에 보여 준다.
@@ -326,7 +326,7 @@ for i, msg in enumerate(st.session_state.messages):
             render_assistant(msg, i)
 
 # 새 질문 (입력창 또는 예시 버튼)
-question = st.chat_input("예시 질문 : 2024년 카드 이용 금액이 가장 큰 업종 5개는?") or pending
+question = st.chat_input("제주 ai에게 하고 싶은 질문을 입력해주세요.") or pending
 if question:
     st.session_state.messages.append({"role": "user", "content": question})
     with st.chat_message("user"):

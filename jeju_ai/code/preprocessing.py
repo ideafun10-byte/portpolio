@@ -251,7 +251,7 @@ def clean_table(df : pd. DataFrame) -> tuple[pd.DataFrame,dict]:
             break
         report["date_candidates"].append({"column": cand, "result": "탈락 (형식이 맞는 값이 95% 미만)"})
     if report["date"] is None:
-        report["warnings"].append("날짜 컬럼을 찾지 못했습니다")
+        report["warnings"].append("날짜 컬럼을 찾지 못했습니다(연도 컬럼은 날짜 컬럼으로 인식하지 않습니다.)")
 
 
         # 숫자 변환 
