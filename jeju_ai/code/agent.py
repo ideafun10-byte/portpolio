@@ -21,7 +21,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from dotenv import dotenv_values
+from dotenv import dotenv_values  #env 파일 매개변수 접근
 from google import genai
 from google.genai import errors, types
 
@@ -43,11 +43,6 @@ MAX_STEPS = 10
 
 def _read_env_file() -> dict:
     """.env 파일을 '지금' 읽어 {이름: 값} dict로 돌려준다. 파일이 없거나 못 읽으면 빈 dict.
-
-      예전의 load_dotenv()는 프로그램이 켜질 때 한 번만 읽어 os.environ(환경변수 저장소)에 넣었다.
-      그리고 이미 들어 있는 이름은 덮어쓰지 않는다. → 앱을 켜 둔 채 .env를 고쳐도 옛 값이 그대로 쓰였다.
-      dotenv_values()는 환경변수 저장소를 건드리지 않고 '파일 내용만' dict로 돌려준다.
-      질문할 때마다 읽어도 몇 줄짜리 파일이라 부담이 없고, .env를 고치면 바로 반영된다.
     """
     if not ENV_PATH.exists():
         return {}
