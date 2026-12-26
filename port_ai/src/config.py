@@ -9,6 +9,7 @@ BATCH_N = 1000
 IDF_W = 0.5
 NAME_W = 0.2
 WEIGHT_W = 0.3
+GAP = 0.05
 
 
 
