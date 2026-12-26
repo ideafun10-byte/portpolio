@@ -6,9 +6,10 @@ COLS(열 이름), 후보 수 K, 시드 같은 상수 저장 파일
 TOP_K = 40
 BATCH_N = 1000
 
-IDF_W = 0.5
-NAME_W = 0.2
-WEIGHT_W = 0.3
+IDF_W1 = 0.3
+NAME_W1 = 0.4
+IDF_W2 = 0.1
+NAME_W2 = 0.2
 GAP = 0.05
 
 
