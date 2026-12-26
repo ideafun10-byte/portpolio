@@ -6,12 +6,17 @@ from src import config as cf
 
 """
 
-def extract_top_k1(matrix):
-    """무게 유사도에서도 똑같은 패턴을 리팩토링 
-    점수 행렬을 받아 행마자 가장 점수가 큰 k개를 뽑아 정렬해 (행수,k)의 매트릭스 반환 
+def extract_top_k1(score_matrix : np.ndarray)-> tuple[np.ndarray,np.ndarray]:
     """
-    top_indices = np.argpartition(-matrix,cf.TOP_K,axis =1)[:,:cf.TOP_K] #가장 유사도 큰 40개의 행의 인덱스 뽑기/shape(BATCH_N,40)
-    top_scores = np.take_along_axis(matrix, top_indices, axis=1) #각 행마다 top_40의 점수 뽑기
+    점수행렬을 받아 한 열마다 가장 큰 BATCH개의 점수와 인덱스를 뽑아 반환한다 (중간에 점수기준 정렬)
+    
+
+    input:점수행렬
+    output:점수기준 내림차순 정렬된 인덱스와 점수
+    
+    """
+    top_indices = np.argpartition(-score_matrix,cf.TOP_K,axis =1)[:,:cf.TOP_K] #가장 유사도 큰 40개의 행의 인덱스 뽑기/shape(BATCH_N,40)
+    top_scores = np.take_along_axis(score_matrix, top_indices, axis=1) #각 행마다 top_40의 점수 뽑기
 
     sort_order = np.argsort(-top_scores,axis =1) #뽑은 인덱스를 점수값이 큰 순서대로 정렬하기
     
@@ -20,9 +25,8 @@ def extract_top_k1(matrix):
 
     return top_indices,top_scores
 
-def extract_top_k2(train_df,catalog_df,matrix,start,end):
-    """무게 유사도에서도 똑같은 패턴을 리팩토링 
-    점수 행렬을 받아 행마자 가장 점수가 큰 k개를 뽑아 정렬해 (행수,k)의 매트릭스 반환 
+def w_masked_matrix(matrix,train_df,catalog_df,start,end):
+    """무게가 GAP%이상 벗어난 후보는 점수행렬에 마스킹하여 점수행렬에 포함시키지 않음
     """
     gap = cf.GAP
     cat_weight_rows = catalog_df["cat_gross_tonnage"]
@@ -36,4 +40,4 @@ def extract_top_k2(train_df,catalog_df,matrix,start,end):
     
     
     score_matrix = np.where(~mask_matrix,0,matrix)
-    return extract_top_k1(score_matrix)
+    return score_matrix
