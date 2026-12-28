@@ -10,7 +10,7 @@ IDF_W1 = 0.3
 NAME_W1 = 0.4
 IDF_W2 = 0.1
 NAME_W2 = 0.2
-GAP = 0.05
+GAP = 0.1
 
 
 

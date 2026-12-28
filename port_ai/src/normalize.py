@@ -26,7 +26,7 @@ def normalize_name(value: object) -> list[str]:
             del value_list[i] #preprocess_word에 속하는 리스트 원소는 삭제하기 
 
     for i,v in enumerate(value_list):
-        if _is_hangul_name(v):
+        if is_hangul_name(v):
             value_list[i] = ko_phon(v)
         else:
             value_list[i] = eng_phon(v)
@@ -63,7 +63,7 @@ def eng_phon(word) -> str:
     return _fold(word)
 
 
-def _is_hangul_name(value: object) -> bool:
+def is_hangul_name(value: object) -> bool:
     return isinstance(value, str) and any("가" <= char <= "힣" for char in value)
 
 

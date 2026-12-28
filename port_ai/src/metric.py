@@ -5,10 +5,10 @@
 #y_true:정답 배 ID
 #y_pred:내 모델이 추측한 ID
 import re
-from src.normalize import normalize_name   # 수정: normalize.py 안의 실제 함수 이름과 맞추기
+from src.normalize import is_hangul_name   # 수정: normalize.py 안의 실제 함수 이름과 맞추기
 
 
-def weighted_accuracy(names, y_true, y_pred):
+def weighted_accuracy(train_df,index,score):
     """0.7 × 한글 정확도 + 0.3 × 영문 정확도.
     돌려주는 값: (가중 점수, 한글 정확도, 영문 정확도)"""
 

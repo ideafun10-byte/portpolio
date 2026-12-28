@@ -33,8 +33,7 @@ def w_masked_matrix(matrix,candidate,train_IGT,start,end):
     print(mask_matrix_f.shape)
 
     train_w_rows = np.array(train_IGT[start:end])  
-    print(f"train_w 모양!!!!:{train_w_rows.shape}")
-    print(train_w_rows)
+    print(f"train_w 모양!!!!:{train_w_rows.shape}")  
 
     train_w_rows = train_w_rows.reshape(-1,1)
     mask_matrix = abs(mask_matrix_f - train_w_rows)  <= gap * train_w_rows
