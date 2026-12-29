@@ -39,3 +39,5 @@ def w_masked_matrix(matrix,candidate,train_IGT,start,end):
     mask_matrix = abs(mask_matrix_f - train_w_rows)  <= gap * train_w_rows
     score_matrix = np.where(~mask_matrix,0,matrix)
     return score_matrix
+
+def 

@@ -8,3 +8,4 @@ lightgbm==4.6.0
 rapidfuzz==3.14.3
 hangulpy==1.5.2
 scikit-learn==1.9.1
+pyarrow>=14.0.0,<18.0.0
