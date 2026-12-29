@@ -9,21 +9,43 @@ from hangulpy import Romanizer
 
     
 #제 → (삭제), 호 → (삭제),NO ->(삭제)
-preprocess_word = (
-    '제','호',"no","ho"
-)
+_VESSEL_WORD_MAP = {
+    # 1. 알파벳 약어(Abbreviation) 한글 독음
+    "케이엠티씨": "KMTC",
+    "에스에이치": "SH",
+    "디에이티": "DAT",
+    "에스브이": "SV",
+    "제트와이": "ZY",
+    "씨와이": "CY",
+    "와이씨": "YC",
+    "시앤시": "CC",
+    "씨에스": "CS",
+    "엠에스": "MS",
+    "지알": "GR",
+    "에스": "S",
+
+    # 2. 숫자 / 접두사 / 접미사
+    "투": "2",
+    "no": "",
+    "ho": ""}
+
 
 #이름을 정규화 후 리스트로 반환
 def normalize_name(value: object) -> list[str]:
     if not isinstance(value, str):          # 문자열이 아니면(빈 칸 NaN 등) 빈 문자열
         return []
+    value = re.sub(r"호$", "", value.strip())
+    value = re.sub(r"제(?=\d+)", "", value)
     value1 = unicodedata.normalize("NFKC", value).lower()   # 글자 통일 + 대문자
     value2 = "".join(ch for ch in value1 if ch.isalnum() or ch == " ")  # 글자·숫자,공백만 남기고 이어붙이기
     value_list = [i.strip() for i in re.findall(r"\d+|[a-z]+|[가-힣]+",value2)]
 
     for i in range(len(value_list)-1,-1,-1 ): #역순으로 삭제 
-        if (value_list[i] in preprocess_word):
-            del value_list[i] #preprocess_word에 속하는 리스트 원소는 삭제하기 
+        if (value_list[i] in _VESSEL_WORD_MAP):
+            if _VESSEL_WORD_MAP.get(value_list[i]) is "":
+                del value_list[i]
+            else:
+                value_list[i] = _VESSEL_WORD_MAP.get(value_list[i]) #preprocess_word에 속하는 리스트 원소는 삭제하기 
 
     for i,v in enumerate(value_list):
         if is_hangul_name(v):
@@ -70,3 +92,4 @@ def is_hangul_name(value: object) -> bool:
 if __name__ == "__main__":
     print(normalize_name("제 7 하나"))
     print(normalize_name("NO.7 HANA"))
+    print(normalize_name("제2 오션파이오니어"))
