@@ -8,42 +8,35 @@ import re
 from src.normalize import is_hangul_name   # 수정: normalize.py 안의 실제 함수 이름과 맞추기
 
 
-def weighted_accuracy(train_df,index,score):
-    """0.7 × 한글 정확도 + 0.3 × 영문 정확도.
+
+def top_k_weighted_accuracy(train_df,catalog_df,top_k_index):
+    """0.7 × 한글 정확도 + 0.3 × 영문 정확도로 계산
+    입력으로 top n개의 입력을 받는다,top N에 들어가지 못한 vessel_name도 출력한다 
     돌려주는 값: (가중 점수, 한글 정확도, 영문 정확도)"""
+    #정확도 평가  정답 마스크 행렬 만들기 
+    han=[]
+    eng=[]
 
-    # 수정: 입력을 모두 '문자열 리스트'로 통일
-    #  - 리스트로 바꾸면 Series여도 i번째 = 위치로 동작 (라벨 문제 없음)
-    #  - str()로 바꾸면 "00123"과 123 같은 자료형 차이로 틀리는 일이 없음
-    names  = list(names)
-    y_true = [str(v) for v in y_true]
-    y_pred = [str(v) for v in y_pred]
+    for i in range(len(train_df)):
+        id = train_df.iloc[i]["target_vessel_id"]
+        id_array = catalog_df.loc[top_k_index[i],"cat_vessel_id"]
+    flag =False
 
-    K_list = []   # 한글 기록의 위치
-    F_list = []   # 한글이 아닌 기록의 위치
-    for i, name in enumerate(names):
-        # 수정: 빈칸(NaN)은 문자열이 아니므로 빈 문자열로 보고 '한글 아님'으로 분류
-        text = normalize_name(name) if isinstance(name, str) else ""
-        if re.search("[가-힣]", text) is None:
-            F_list.append(i)
-        else:
-            K_list.append(i)
+    for t in train_df.iloc[i]["vessel_name"]:
+        if is_hangul_name(t):
+            flag = True
+            break
+    if flag:
+        han.append(int(id in list(id_array)))
+    else:
+        eng.append(int(id in list(id_array)))
 
-    # 수정: 더하기 전에 시작값 0을 먼저 만들어 둠
-    K_score = 0
-    F_score = 0
-    for i in K_list:
-        if y_true[i] == y_pred[i]:
-            K_score += 1
-    for i in F_list:
-        if y_true[i] == y_pred[i]:
-            F_score += 1
+    if not (id in list(id_array)) :
+        print(train_df.iloc[i]["vessel_name"])
+    k_acc = sum(han) / len(han) if han else 0.0
+    e_acc = sum(eng) / len(eng) if eng else 0.0
 
-    # 수정: 그룹이 비어 있으면 0으로 나누지 않도록 정확도를 0으로 둠
-    K_acc = K_score / len(K_list) if K_list else 0.0
-    F_acc = F_score / len(F_list) if F_list else 0.0
-
-    total = 0.7 * K_acc + 0.3 * F_acc
-
-    # 수정: 한글·영문 정확도도 같이 돌려줌 (어느 쪽이 올랐는지 보려고)
-    return total, K_acc, F_acc
+    # 반환값: float (가중 평균 점수)
+    ws_acc = k_acc * 0.7 + e_acc * 0.3
+    return ws_acc,k_acc,e_acc
+    

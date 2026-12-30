@@ -40,4 +40,3 @@ def w_masked_matrix(matrix,candidate,train_IGT,start,end):
     score_matrix = np.where(~mask_matrix,0,matrix)
     return score_matrix
 
-def 
