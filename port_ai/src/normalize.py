@@ -86,8 +86,17 @@ def eng_phon(word) -> str:
 
 
 def is_hangul_name(value: object) -> bool:
+    """vessel_name이 한글인지 영어인지 확인하기 """
     return isinstance(value, str) and any("가" <= char <= "힣" for char in value)
 
+def normalize_nums_to_str(text):
+    nums = re.findall(r"\d+", text)
+    if not nums:
+        return ""  # 누락 표시
+    # 앞자리 0 제거(int) -> 정렬(sorted) -> '_'로 연결
+    # 예: ['02', '10'] -> ['2', '10'] -> "2_10"
+    unique_sorted = sorted(set(str(int(n)) for n in nums))
+    return "_".join(unique_sorted)
 
 if __name__ == "__main__":
     print(normalize_name("제 7 하나"))
