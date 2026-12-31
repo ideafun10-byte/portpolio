@@ -15,7 +15,7 @@ def extract_top_k(score_matrix : np.ndarray)-> tuple[np.ndarray,np.ndarray]:
     output:점수기준 내림차순 정렬된 인덱스와 점수
     
     """
-    top_indices = np.argpartition(-score_matrix,cf.TOP_K,axis =1)[:,:cf.TOP_K] #가장 유사도 큰 40개의 행의 인덱스 뽑기/shape(BATCH_N,40)
+    top_indices = np.argpartition(score_matrix, -cf.TOP_K, axis=1)[:, -cf.TOP_K:] #가장 유사도 큰 40개의 행의 인덱스 뽑기/shape(BATCH_N,40)
     top_scores = np.take_along_axis(score_matrix, top_indices, axis=1) #각 행마다 top_40의 점수 뽑기
 
     sort_order = np.argsort(-top_scores,axis =1) #뽑은 인덱스를 점수값이 큰 순서대로 정렬하기
@@ -25,18 +25,13 @@ def extract_top_k(score_matrix : np.ndarray)-> tuple[np.ndarray,np.ndarray]:
 
     return top_indices,top_scores
 
-def w_masked_matrix(matrix,candidate : np.ndarray,train_IGT : np.ndarray,start,end):
+def w_masked_matrix(matrix,candidate : np.ndarray,train_w_rows : np.ndarray):
     """무게가 GAP%이상 벗어난 후보는 점수행렬에 마스킹하여 점수행렬에 포함시키지 않음
     """
     gap = cf.GAP
-    mask_matrix_f = np.tile(candidate,(end-start,1))
-    print(mask_matrix_f.shape)
-
-    train_w_rows = train_IGT[start:end]
-    print(f"train_w 모양!!!!:{train_w_rows.shape}")  
-
-    train_w_rows = train_w_rows.reshape(-1,1)
-    mask_matrix = np.abs(mask_matrix_f - train_w_rows)  <= gap * train_w_rows
-    score_matrix = np.where(~mask_matrix,0,matrix)
+    candidate_view = candidate[None,:]
+    train_w_view = train_w_rows[:,None]
+    mask_matrix = np.abs(candidate_view - train_w_view)  <= gap * train_w_view
+    score_matrix = np.where(mask_matrix,matrix,np.float32(0.0))
     return score_matrix
 

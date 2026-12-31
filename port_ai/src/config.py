@@ -1,44 +1,21 @@
 """
-COLS(열 이름), 후보 수 K, 시드 같은 상수 저장 파일
+후보 수 K, 시드 같은 상수 저장 파일
 """
 
 #상수 
-
-
-
-TOP_K = 50
-OPTUNA_TOP_K = 300
+SEED =42
+TOP_K = 40
 BATCH_N = 1000
 
-IDF_W1 = 4
-IDF_W2 = 3
-NAME_W2 = 2
+TON_W = 1.3886383153217157
+TAU =0.09161759243985573
+FLAG_W =2.1436125565862514
+TYPE_W = 3.6048869906119636
+EXCEPT_W = 2.093124995968922
+IDF_W1 =  9.176887547869773
+IDF_W2 = 9.819775265980883
+NAME_W1 =1
+NAME_W2 =6.185519602713072
+
 GAP = 0.1
-TAU = 0.05
 
-
-
-
-train_col  = {
-    'TABLE_ID' : 'sample_id', 
-    'VESSEL_ID' : "target_vessel_id",
-    'VESSEL_NAME' : "vessel_name",
-    'TOTAL_TON' : 'gross_tonnage',
-    'INTERNAT_TOTAL_TON' : 'international_gross_tonnage',
-    'NATION' : 'flag_name',
-    'VESSEL_TYPE' : 'vessel_type',
-    'ARRIVAL_YEAR' : 'arrival_year',
-    'CALL_SIGN' : 'call_sign'
-}
-
-ctl_col = {
-    'VESSEL_ID' : "vessel_id",
-    'VESSEL_TYPE' : 'vessel_type',
-    'VESSEL_NAME' : "vessel_name",
-    'TOTAL_TON' : 'gross_tonnage',
-    'NATION' : 'flag_name',
-    'LIMITED_TON' : 'deadweight_tonnage',
-    'VESSEL_SIZE' : 'size',
-    'CAPACITY': 'unit'
-
-}
