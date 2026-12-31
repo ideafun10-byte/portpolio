@@ -25,18 +25,18 @@ def extract_top_k(score_matrix : np.ndarray)-> tuple[np.ndarray,np.ndarray]:
 
     return top_indices,top_scores
 
-def w_masked_matrix(matrix,candidate,train_IGT,start,end):
+def w_masked_matrix(matrix,candidate : np.ndarray,train_IGT : np.ndarray,start,end):
     """무게가 GAP%이상 벗어난 후보는 점수행렬에 마스킹하여 점수행렬에 포함시키지 않음
     """
     gap = cf.GAP
     mask_matrix_f = np.tile(candidate,(end-start,1))
     print(mask_matrix_f.shape)
 
-    train_w_rows = np.array(train_IGT[start:end])  
+    train_w_rows = train_IGT[start:end]
     print(f"train_w 모양!!!!:{train_w_rows.shape}")  
 
     train_w_rows = train_w_rows.reshape(-1,1)
-    mask_matrix = abs(mask_matrix_f - train_w_rows)  <= gap * train_w_rows
+    mask_matrix = np.abs(mask_matrix_f - train_w_rows)  <= gap * train_w_rows
     score_matrix = np.where(~mask_matrix,0,matrix)
     return score_matrix
 
