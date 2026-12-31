@@ -19,20 +19,20 @@ def top_k_weighted_accuracy(train_df,catalog_df,top_k_index):
 
     for i in range(len(train_df)):
         id = train_df.iloc[i]["target_vessel_id"]
-        id_array = catalog_df.loc[top_k_index[i],"cat_vessel_id"]
-    flag =False
+        id_array = catalog_df["cat_vessel_id"].iloc[top_k_index[i]]
+        flag =False
 
-    for t in train_df.iloc[i]["vessel_name"]:
-        if is_hangul_name(t):
-            flag = True
-            break
-    if flag:
-        han.append(int(id in list(id_array)))
-    else:
-        eng.append(int(id in list(id_array)))
+        for t in train_df.iloc[i]["vessel_name"]:
+            if is_hangul_name(t):
+                flag = True
+                break
+        if flag:
+            han.append(int(id in list(id_array)))
+        else:
+            eng.append(int(id in list(id_array)))
 
-    if not (id in list(id_array)) :
-        print(train_df.iloc[i]["vessel_name"])
+        if not (id in list(id_array)) :
+            print(train_df.iloc[i]["vessel_name"])
     k_acc = sum(han) / len(han) if han else 0.0
     e_acc = sum(eng) / len(eng) if eng else 0.0
 

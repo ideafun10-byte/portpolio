@@ -102,3 +102,4 @@ if __name__ == "__main__":
     print(normalize_name("제 7 하나"))
     print(normalize_name("NO.7 HANA"))
     print(normalize_name("제2 오션파이오니어"))
+    
